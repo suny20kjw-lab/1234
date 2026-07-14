@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>멍BTI — 나의 운명의 반려견 찾기 🐾</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #FFF8EE;
+    --choco: #6B4A35;
+    --choco-soft: #9A7A62;
+    --peach: #FFB88C;
+    --coral: #FF8E6E;
+    --butter: #FFD97A;
+    --mint: #BCE3D4;
+    --white: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Gowun Dodum', sans-serif;
+    background: var(--cream);
+    color: var(--choco);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    /* 은은한 물방울 도트 배경 */
+    background-image: radial-gradient(#F5E3CC 12%, transparent 13%);
+    background-size: 34px 34px;
+  }
+  .card {
+    background: var(--white);
+    width: 100%;
+    max-width: 460px;
+    border: 3px solid var(--choco);
+    border-radius: 28px;
+    box-shadow: 8px 8px 0 rgba(107, 74, 53, 0.15);
+    padding: 36px 28px;
+    text-align: center;
+  }
+  h1, h2, .btn, .badge { font-family: 'Jua', sans-serif; }
+  h1 { font-size: 2rem; line-height: 1.3; margin-bottom: 12px; }
+  .sub { color: var(--choco-soft); font-size: 0.95rem; line-height: 1.6; margin-bottom: 28px; }
+  .hero-emoji svg { width: 110px; height: 110px; }
+  .result-emoji svg { width: 140px; height: 140px; filter: drop-shadow(4px 5px 0 rgba(107,74,53,0.12)); }
+  .hero-emoji { font-size: 4rem; display: inline-block; animation: bounce 1.6s ease-in-out infinite; margin-bottom: 8px; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-emoji, .btn:hover { animation: none; transform: none; }
+  }
+
+  /* 발자국 진행 표시 — 답할 때마다 발자국이 하나씩 찍혀요 */
+  .paw-trail {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-size: 1.4rem;
+  }
+  .paw-trail span { opacity: 0.18; transition: opacity 0.3s, transform 0.3s; }
+  .paw-trail span.stamped { opacity: 1; transform: rotate(-12deg) scale(1.15); }
+
+  .q-num {
+    display: inline-block;
+    background: var(--butter);
+    border: 2px solid var(--choco);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  h2 { font-size: 1.35rem; line-height: 1.5; margin-bottom: 24px; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    background: var(--white);
+    border: 2px solid var(--choco);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    color: var(--choco);
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+    box-shadow: 3px 3px 0 rgba(107, 74, 53, 0.12);
+  }
+  .btn:hover, .btn:focus-visible {
+    background: var(--mint);
+    transform: translateY(-2px);
+    box-shadow: 4px 5px 0 rgba(107, 74, 53, 0.18);
+  }
+  .btn:focus-visible { outline: 3px dashed var(--coral); outline-offset: 3px; }
+  .btn-primary { background: var(--coral); color: #fff; font-size: 1.15rem; padding: 16px; }
+  .btn-primary:hover, .btn-primary:focus-visible { background: var(--peach); color: var(--choco); }
+
+  /* 결과 화면 */
+  .badge {
+    display: inline-block;
+    background: var(--peach);
+    border: 2px solid var(--choco);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  .result-emoji { font-size: 4.5rem; margin-bottom: 6px; display: inline-block; }
+  .result-name { font-size: 1.8rem; margin-bottom: 6px; }
+  .result-tag { color: var(--coral); font-family: 'Jua', sans-serif; margin-bottom: 18px; }
+  .reason-box {
+    background: var(--cream);
+    border: 2px dashed var(--choco-soft);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: left;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .reason-box strong { font-family: 'Jua', sans-serif; display: block; margin-bottom: 6px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- 시작 화면 -->
+  <section id="screen-start">
+    <span class="hero-emoji" id="heroDog"></span>
+    <h1>멍BTI<br>나의 운명의 반려견은?</h1>
+    <p class="sub">7가지 질문에 답하면<br>나의 라이프스타일에 딱 맞는<br>반려견 친구를 추천해드려요! 🐾</p>
+    <button class="btn btn-primary" onclick="startTest()">테스트 시작하기</button>
+  </section>
+
+  <!-- 질문 화면 -->
+  <section id="screen-quiz" class="hidden">
+    <div class="paw-trail" id="pawTrail" aria-hidden="true"></div>
+    <span class="q-num" id="qNum"></span>
+    <h2 id="qText"></h2>
+    <div id="qOptions"></div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section id="screen-result" class="hidden">
+    <span class="badge">나의 운명의 반려견</span><br>
+    <span class="result-emoji" id="rEmoji"></span>
+    <h2 class="result-name" id="rName"></h2>
+    <p class="result-tag" id="rTag"></p>
+    <div class="reason-box">
+      <strong>💡 왜 이 친구일까요?</strong>
+      <span id="rReason"></span>
+    </div>
+    <div class="reason-box">
+      <strong>🐾 이런 친구예요</strong>
+      <span id="rDesc"></span>
+    </div>
+    <button class="btn btn-primary" onclick="restart()">다시 해보기</button>
+  </section>
+
+</div>
+
+<script>
+/* ---------- 데이터 ---------- */
+
+/* 견종별 귀여운 일러스트 (SVG) — 견종 특징을 살렸어요! */
+const DOG_SVGS = {
+  /* 골든 리트리버: 물결치듯 늘어진 귀 + 순한 눈썹 + 혀 내민 미소 */
+  golden: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="골든 리트리버 일러스트"><path d="M24 52 Q22 24 60 24 Q98 24 96 52 Q97 74 84 87 Q72 97 60 97 Q48 97 36 87 Q23 74 24 52 Z" fill="#F3C983" stroke="#6B4A35" stroke-width="3"/><path d="M50 26 Q60 12 70 26 Q60 21 50 26 Z" fill="#F3C983" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 31 Q11 41 13 70 Q14 88 27 86 Q37 82 37 58 Q37 40 35 32 Z" fill="#DDA35F" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><g transform="translate(120,0) scale(-1,1)"><path d="M33 31 Q11 41 13 70 Q14 88 27 86 Q37 82 37 58 Q37 40 35 32 Z" fill="#DDA35F" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/></g><ellipse cx="60" cy="78" rx="19" ry="12" fill="#FBEBC8"/><path d="M40 50 Q45 46 50 49" fill="none" stroke="#DDA35F" stroke-width="2.5" stroke-linecap="round"/><path d="M70 49 Q75 46 80 50" fill="none" stroke="#DDA35F" stroke-width="2.5" stroke-linecap="round"/><circle cx="46" cy="58" r="5" fill="#3E2C20"/><circle cx="47.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="44.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="74" cy="58" r="5" fill="#3E2C20"/><circle cx="75.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="72.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 70 Q60 66 65 70 Q60 77 55 70 Z" fill="#3E2C20"/><path d="M52 80 Q56 85 60 80 Q64 85 68 80" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><path d="M56 83 Q60 93 64 83 Z" fill="#F58E7E" stroke="#3E2C20" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="37" cy="68" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="83" cy="68" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 토이 푸들: 구름 같은 곱슬 실루엣 + 복슬 귀 포프 */
+  poodle: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="토이 푸들 일러스트"><ellipse cx="24" cy="80" rx="12" ry="17" fill="#E7B287" stroke="#6B4A35" stroke-width="3"/><g transform="translate(120,0) scale(-1,1)"><ellipse cx="24" cy="80" rx="12" ry="17" fill="#E7B287" stroke="#6B4A35" stroke-width="3"/></g><path d="M60.0 27.0 Q73.6 20.2 80.6 33.7 Q95.6 36.1 93.3 51.2 Q104.0 62.0 93.3 72.8 Q95.6 87.9 80.6 90.3 Q73.6 103.8 60.0 97.0 Q46.4 103.8 39.4 90.3 Q24.4 87.9 26.7 72.8 Q16.0 62.0 26.7 51.2 Q24.4 36.1 39.4 33.7 Q46.4 20.2 60.0 27.0 Z" fill="#E7B287" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="66" rx="23" ry="21" fill="#F7DCB4"/><circle cx="50" cy="62" r="5" fill="#3E2C20"/><circle cx="51.8" cy="60.2" r="1.8" fill="#fff"/><circle cx="48.4" cy="63.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="70" cy="62" r="5" fill="#3E2C20"/><circle cx="71.8" cy="60.2" r="1.8" fill="#fff"/><circle cx="68.4" cy="63.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 72 Q60 68 65 72 Q60 79 55 72 Z" fill="#3E2C20"/><path d="M52 81 Q56 86 60 81 Q64 86 68 81" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="42" cy="72" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="78" cy="72" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 웰시 코기: 끝이 둥근 큰 귀 + 이마 흰 줄무늬 + 볼 털 */
+  corgi: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="웰시 코기 일러스트"><path d="M20 46 Q15 9 33 9 Q44 12 52 32 Q38 42 20 46 Z" fill="#F2A360" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M27 38 Q25 19 34 18 Q40 23 44 31 Q36 36 27 38 Z" fill="#F8C9C0"/><g transform="translate(120,0) scale(-1,1)"><path d="M20 46 Q15 9 33 9 Q44 12 52 32 Q38 42 20 46 Z" fill="#F2A360" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M27 38 Q25 19 34 18 Q40 23 44 31 Q36 36 27 38 Z" fill="#F8C9C0"/></g><ellipse cx="60" cy="66" rx="38" ry="32" fill="#F2A360" stroke="#6B4A35" stroke-width="3"/><path d="M24 62 L13 58 L22 68 L12 73 L23 79 Z" fill="#F2A360" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(120,0) scale(-1,1)"><path d="M24 62 L13 58 L22 68 L12 73 L23 79 Z" fill="#F2A360" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/></g><polygon points="56,36 64,36 62,62 58,62" fill="#FFF7EC"/><ellipse cx="60" cy="80" rx="21" ry="14" fill="#FFF7EC"/><circle cx="44" cy="60" r="5" fill="#3E2C20"/><circle cx="45.8" cy="58.2" r="1.8" fill="#fff"/><circle cx="42.4" cy="61.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="76" cy="60" r="5" fill="#3E2C20"/><circle cx="77.8" cy="58.2" r="1.8" fill="#fff"/><circle cx="74.4" cy="61.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 72 Q60 68 65 72 Q60 79 55 72 Z" fill="#3E2C20"/><path d="M52 80 Q60 92 68 80 Z" fill="#F58E7E" stroke="#3E2C20" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 80 Q60 88 70 80" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="31" cy="72" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="89" cy="72" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 시바견: 하얀 볼털 + 눈썹 점 + 흐뭇한 눈웃음 */
+  shiba: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="시바견 일러스트"><path d="M28 42 Q27 12 40 12 Q50 16 56 31 Q44 40 28 42 Z" fill="#EC9B57" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M34 35 Q34 22 40 21 Q45 25 48 31 Q42 34 34 35 Z" fill="#F8C9C0"/><g transform="translate(120,0) scale(-1,1)"><path d="M28 42 Q27 12 40 12 Q50 16 56 31 Q44 40 28 42 Z" fill="#EC9B57" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M34 35 Q34 22 40 21 Q45 25 48 31 Q42 34 34 35 Z" fill="#F8C9C0"/></g><ellipse cx="60" cy="66" rx="37" ry="32" fill="#EC9B57" stroke="#6B4A35" stroke-width="3"/><path d="M25 62 L15 59 L23 69 L14 74 L26 79 Z" fill="#FFF7EC" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(120,0) scale(-1,1)"><path d="M25 62 L15 59 L23 69 L14 74 L26 79 Z" fill="#FFF7EC" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/></g><path d="M60 58 Q42 58 38 75 Q37 90 60 92 Q83 90 82 75 Q78 58 60 58 Z" fill="#FFF7EC"/><circle cx="44" cy="48" r="3.5" fill="#FFF7EC"/><circle cx="76" cy="48" r="3.5" fill="#FFF7EC"/><path d="M39 58 Q44 52 49 58" fill="none" stroke="#3E2C20" stroke-width="3" stroke-linecap="round"/><path d="M71 58 Q76 52 81 58" fill="none" stroke="#3E2C20" stroke-width="3" stroke-linecap="round"/><path d="M55 72 Q60 68 65 72 Q60 79 55 72 Z" fill="#3E2C20"/><path d="M52 81 Q56 86 60 81 Q64 86 68 81" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="41" cy="76" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="79" cy="76" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 말티즈: 새하얀 구름 털 + 늘어진 귀털 + 핑크 리본 */
+  maltese: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="말티즈 일러스트"><ellipse cx="23" cy="76" rx="11" ry="20" fill="#FFFFFF" stroke="#6B4A35" stroke-width="3"/><g transform="translate(120,0) scale(-1,1)"><ellipse cx="23" cy="76" rx="11" ry="20" fill="#FFFFFF" stroke="#6B4A35" stroke-width="3"/></g><path d="M60.0 27.0 Q71.8 21.7 78.9 32.6 Q91.7 34.5 91.8 47.5 Q101.6 56.0 94.6 67.0 Q98.2 79.4 86.5 84.9 Q82.7 97.3 69.9 95.6 Q60.0 104.0 50.1 95.6 Q37.3 97.3 33.5 84.9 Q21.8 79.4 25.4 67.0 Q18.4 56.0 28.2 47.5 Q28.3 34.5 41.1 32.6 Q48.2 21.7 60.0 27.0 Z" fill="#FFFFFF" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M46 15 L60 22 L46 29 Z" fill="#F78FB3" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/><path d="M74 15 L60 22 L74 29 Z" fill="#F78FB3" stroke="#6B4A35" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="4.5" fill="#F45E8C" stroke="#6B4A35" stroke-width="2"/><circle cx="47" cy="58" r="5" fill="#3E2C20"/><circle cx="48.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="45.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="73" cy="58" r="5" fill="#3E2C20"/><circle cx="74.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="71.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 68 Q60 64 65 68 Q60 75 55 68 Z" fill="#3E2C20"/><path d="M53 77 Q60 83 67 77" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="39" cy="68" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="81" cy="68" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 포메라니안: 뾰족뾰족 솜사탕 갈기 + 빼꼼 귀 + 조그만 얼굴 */
+  pome: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="포메라니안 일러스트"><path d="M39 22 L45 6 L53 19 Z" fill="#E8A55C" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><g transform="translate(120,0) scale(-1,1)"><path d="M39 22 L45 6 L53 19 Z" fill="#E8A55C" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/></g><path d="M60.0 29.0 Q71.2 18.4 76.3 33.0 Q91.2 28.8 88.8 44.1 Q103.9 47.3 94.7 59.8 Q106.7 69.7 92.7 76.4 Q98.7 90.7 83.2 90.2 Q81.8 105.6 68.4 98.0 Q60.0 111.0 51.6 98.0 Q38.2 105.6 36.8 90.2 Q21.3 90.7 27.3 76.4 Q13.3 69.7 25.3 59.8 Q16.1 47.3 31.2 44.1 Q28.8 28.8 43.7 33.0 Q48.8 18.4 60.0 29.0 Z" fill="#F2B366" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="64" r="26" fill="#FBD9A8"/><circle cx="49" cy="60" r="5.2" fill="#3E2C20"/><circle cx="50.8" cy="58.2" r="1.8" fill="#fff"/><circle cx="47.4" cy="61.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="71" cy="60" r="5.2" fill="#3E2C20"/><circle cx="72.8" cy="58.2" r="1.8" fill="#fff"/><circle cx="69.4" cy="61.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 70 Q60 66 65 70 Q60 77 55 70 Z" fill="#3E2C20"/><path d="M53 77 Q60 83 67 77" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><path d="M56 79 Q60 89 64 79 Z" fill="#F58E7E" stroke="#3E2C20" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="41" cy="70" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="79" cy="70" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 시베리안 허스키: 이마 V자 흰 마스크 + 파란 눈 */
+  husky: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="시베리안 허스키 일러스트"><path d="M26 44 L30 8 L56 30 Q42 41 26 44 Z" fill="#9AA7B5" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M33 36 L35 18 L48 29 Q41 34 33 36 Z" fill="#7E8B99"/><g transform="translate(120,0) scale(-1,1)"><path d="M26 44 L30 8 L56 30 Q42 41 26 44 Z" fill="#9AA7B5" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M33 36 L35 18 L48 29 Q41 34 33 36 Z" fill="#7E8B99"/></g><ellipse cx="60" cy="66" rx="37" ry="32" fill="#9AA7B5" stroke="#6B4A35" stroke-width="3"/><path d="M60 42 Q54 52 46 58 Q36 68 40 82 Q46 94 60 94 Q74 94 80 82 Q84 68 74 58 Q66 52 60 42 Z" fill="#FFFFFF"/><circle cx="48" cy="66" r="5.5" fill="#7CC0E0" stroke="#3E2C20" stroke-width="1.5"/><circle cx="48" cy="66" r="2.2" fill="#3E2C20"/><circle cx="50" cy="64" r="1.4" fill="#fff"/><circle cx="72" cy="66" r="5.5" fill="#7CC0E0" stroke="#3E2C20" stroke-width="1.5"/><circle cx="72" cy="66" r="2.2" fill="#3E2C20"/><circle cx="74" cy="64" r="1.4" fill="#fff"/><path d="M55 77 Q60 73 65 77 Q60 84 55 77 Z" fill="#3E2C20"/><path d="M52 85 Q56 90 60 85 Q64 90 68 85" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><path d="M56 87 Q60 97 64 87 Z" fill="#F58E7E" stroke="#3E2C20" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="35" cy="74" rx="6" ry="3.8" fill="#F4B0A5" opacity="0.6"/><ellipse cx="85" cy="74" rx="6" ry="3.8" fill="#F4B0A5" opacity="0.6"/></svg>`,
+
+  /* 진돗개(백구): 크림빛 얼굴 + 곧게 선 귀 + 차분한 미소 */
+  jindo: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="진돗개 일러스트"><path d="M28 42 Q26 10 40 10 Q50 14 56 30 Q44 40 28 42 Z" fill="#F3E6C9" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M34 34 Q34 20 40 19 Q45 23 48 30 Q42 33 34 34 Z" fill="#F8C9C0"/><g transform="translate(120,0) scale(-1,1)"><path d="M28 42 Q26 10 40 10 Q50 14 56 30 Q44 40 28 42 Z" fill="#F3E6C9" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><path d="M34 34 Q34 20 40 19 Q45 23 48 30 Q42 33 34 34 Z" fill="#F8C9C0"/></g><ellipse cx="60" cy="66" rx="37" ry="32" fill="#FBF0DA" stroke="#6B4A35" stroke-width="3"/><ellipse cx="60" cy="80" rx="22" ry="14" fill="#FFFFFF"/><circle cx="45" cy="58" r="5" fill="#3E2C20"/><circle cx="46.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="43.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="75" cy="58" r="5" fill="#3E2C20"/><circle cx="76.8" cy="56.2" r="1.8" fill="#fff"/><circle cx="73.4" cy="59.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 74 Q60 70 65 74 Q60 81 55 74 Z" fill="#3E2C20"/><path d="M52 83 Q56 88 60 83 Q64 88 68 83" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="35" cy="70" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="85" cy="70" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`,
+
+  /* 시작 화면용 아기 강아지 */
+  hero: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="귀여운 강아지 일러스트"><path d="M25 52 Q23 25 60 25 Q97 25 95 52 Q96 73 84 86 Q72 96 60 96 Q48 96 36 86 Q24 73 25 52 Z" fill="#F6DFB8" stroke="#6B4A35" stroke-width="3"/><path d="M34 30 Q13 40 15 68 Q16 85 28 83 Q37 79 37 57 Q37 40 36 31 Z" fill="#C98F5B" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/><g transform="translate(120,0) scale(-1,1)"><path d="M34 30 Q13 40 15 68 Q16 85 28 83 Q37 79 37 57 Q37 40 36 31 Z" fill="#C98F5B" stroke="#6B4A35" stroke-width="3" stroke-linejoin="round"/></g><circle cx="74" cy="55" r="11" fill="#E0B279"/><circle cx="46" cy="56" r="5" fill="#3E2C20"/><circle cx="47.8" cy="54.2" r="1.8" fill="#fff"/><circle cx="44.4" cy="57.6" r="0.9" fill="#fff" opacity="0.8"/><circle cx="74" cy="56" r="5" fill="#3E2C20"/><circle cx="75.8" cy="54.2" r="1.8" fill="#fff"/><circle cx="72.4" cy="57.6" r="0.9" fill="#fff" opacity="0.8"/><path d="M55 68 Q60 64 65 68 Q60 75 55 68 Z" fill="#3E2C20"/><path d="M52 78 Q56 83 60 78 Q64 83 68 78" fill="none" stroke="#3E2C20" stroke-width="2.5" stroke-linecap="round"/><path d="M56 81 Q60 91 64 81 Z" fill="#F58E7E" stroke="#3E2C20" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="38" cy="66" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/><ellipse cx="82" cy="66" rx="6" ry="3.8" fill="#F8A98E" opacity="0.75"/></svg>`
+};
+
+/* 결과 유형 5가지 */
+const RESULTS = {
+  golden: {
+    svg: DOG_SVGS.golden,
+    name: "골든 리트리버",
+    tag: "온 동네 인싸, 에너지 만렙 단짝",
+    reason: "활동적인 주말, 넉넉한 공간, 그리고 함께할 시간이 많은 당신! 매일의 산책과 뛰놀기가 곧 행복인 대형견과 찰떡궁합이에요.",
+    desc: "사람을 너무너무 좋아하는 다정한 성격에, 지치지 않는 체력의 소유자예요. 다만 털빠짐과 운동량은 각오가 필요하답니다. 함께라면 매일이 소풍!"
+  },
+  poodle: {
+    svg: DOG_SVGS.poodle,
+    name: "토이 푸들",
+    tag: "천재견, 훈련이 취미인 모범생",
+    reason: "똑똑하고 교감 잘 되는 친구를 원하고, 털빠짐은 부담스러운 당신에게 딱! 실내 생활에도 잘 적응하고 훈련 습득력이 뛰어나요.",
+    desc: "견종 지능 순위 최상위권! 털이 거의 빠지지 않는 대신 주기적인 미용이 필요해요. 새로운 개인기를 하나씩 가르치는 재미가 쏠쏠하답니다."
+  },
+  corgi: {
+    svg: DOG_SVGS.corgi,
+    name: "웰시 코기",
+    tag: "숏다리 폭탄, 명랑함 그 자체",
+    reason: "활발하지만 아파트 생활도 가능한 친구를 찾는 당신! 밝고 사교적이면서도 적당한 크기의 코기가 잘 어울려요.",
+    desc: "짧은 다리로 전력질주하는 뒷모습이 시그니처! 명랑하고 영리하지만 털빠짐이 상당하니 청소기와 절친이 될 준비를 해주세요."
+  },
+  shiba: {
+    svg: DOG_SVGS.shiba,
+    name: "시바견",
+    tag: "츤데레의 정석, 시크한 룸메이트",
+    reason: "혼자만의 시간을 존중받고 싶고, 강아지도 적당한 거리감이 있길 바라는 당신! 독립적이고 깔끔한 시바견과 결이 맞아요.",
+    desc: "고양이 같은 강아지라 불릴 만큼 독립적이고 스스로 몸단장도 잘해요. 무심한 듯하지만 어느새 곁에 와 있는 츤데레 매력의 소유자!"
+  },
+  maltese: {
+    svg: DOG_SVGS.maltese,
+    name: "말티즈",
+    tag: "나만 바라보는 하얀 솜뭉치",
+    reason: "아늑한 집에서 포근한 시간을 보내는 걸 좋아하고, 애교 넘치는 친구를 원하는 당신! 실내 생활에 최적화된 말티즈가 제격이에요.",
+    desc: "작은 몸집에 애교는 대용량! 보호자 껌딱지로 유명해요. 운동량 부담이 적어 초보 보호자와 아담한 집에도 잘 맞는 국민 반려견이랍니다."
+  },
+  pome: {
+    svg: DOG_SVGS.pome,
+    name: "포메라니안",
+    tag: "걸어다니는 솜사탕, 에너지 뿜뿜 마스코트",
+    reason: "아담한 집에서도 씩씩하게 지내면서, 애교와 꾸미는 재미까지 원하는 당신! 작지만 존재감이 대형견급인 포메라니안이 딱이에요.",
+    desc: "솜사탕 같은 털과 여우 같은 얼굴의 소유자! 몸집은 작아도 자신감과 활력이 넘쳐요. 풍성한 이중모는 주기적인 빗질로 관리해주세요."
+  },
+  husky: {
+    svg: DOG_SVGS.husky,
+    name: "시베리안 허스키",
+    tag: "늑대 비주얼, 알고 보면 허당 개그맨",
+    reason: "넘치는 체력과 넓은 공간, 그리고 반려견 경험까지 갖춘 당신! 매일의 모험을 함께할 파트너로 허스키만 한 친구가 없어요.",
+    desc: "시크한 늑대 외모와 달리 장난기 가득한 반전 매력! 어마어마한 운동량과 계절마다 폭발하는 털갈이를 자랑하니, 체력과 청소기를 꼭 준비하세요."
+  },
+  jindo: {
+    svg: DOG_SVGS.jindo,
+    name: "진돗개",
+    tag: "일편단심 의리파, 듬직한 나의 편",
+    reason: "화려함보다 깊은 신뢰를 원하고, 독립적인 친구와 담백한 관계를 꿈꾸는 당신! 한번 마음을 주면 평생 함께하는 진돗개와 결이 맞아요.",
+    desc: "보호자를 향한 충성심은 대한민국 대표! 깔끔하고 영리하지만 낯가림이 있는 편이라, 꾸준한 사회화와 경험 있는 보호자를 만나면 최고의 파트너가 돼요."
+  }
+};
+
+/* 질문 7개 — 각 선택지는 해당 견종에 점수를 더해요 */
+const QUESTIONS = [
+  {
+    q: "주말 오후, 나의 이상적인 모습은?",
+    options: [
+      { text: "🏃 공원에서 러닝하거나 등산!", score: { golden: 2, husky: 2, jindo: 1 } },
+      { text: "☕ 동네 카페까지 슬렁슬렁 산책", score: { corgi: 1, poodle: 1, pome: 1 } },
+      { text: "🛋️ 이불 속에서 넷플릭스 정주행", score: { maltese: 2, pome: 1 } },
+      { text: "🎨 혼자만의 취미에 몰입하는 시간", score: { shiba: 2, jindo: 1 } }
+    ]
+  },
+  {
+    q: "우리 집 환경은 어떤가요?",
+    options: [
+      { text: "🏡 마당이 있거나 아주 넓은 집", score: { golden: 2, husky: 2, jindo: 1 } },
+      { text: "🏢 방이 넉넉한 아파트", score: { corgi: 2, jindo: 1, poodle: 1 } },
+      { text: "🏠 아담하고 아늑한 집 · 원룸", score: { maltese: 2, pome: 2, poodle: 1 } }
+    ]
+  },
+  {
+    q: "강아지와 매일 함께할 수 있는 시간은?",
+    options: [
+      { text: "⏰ 거의 하루 종일 함께할 수 있어요", score: { golden: 2, maltese: 1, pome: 1 } },
+      { text: "🌆 출퇴근 전후로 2~3시간 정도", score: { poodle: 2, corgi: 1 } },
+      { text: "📅 바쁘지만 짬짬이 챙길 수 있어요", score: { shiba: 2, jindo: 1 } }
+    ]
+  },
+  {
+    q: "털빠짐과 미용 관리, 나는?",
+    options: [
+      { text: "🧹 털쯤이야! 청소는 자신 있어요", score: { husky: 2, golden: 1, corgi: 1 } },
+      { text: "✂️ 미용실 · 빗질로 예쁘게 가꾸고 싶어요", score: { poodle: 2, pome: 1, maltese: 1 } },
+      { text: "🧴 관리는 최대한 간단했으면 해요", score: { shiba: 2, jindo: 2 } }
+    ]
+  },
+  {
+    q: "내가 바라는 강아지의 성격은?",
+    options: [
+      { text: "🌞 온 세상 사람을 다 좋아하는 인싸", score: { golden: 2, husky: 1, corgi: 1 } },
+      { text: "💕 나만 바라보는 껌딱지 애교쟁이", score: { maltese: 2, pome: 2 } },
+      { text: "🎓 똑똑해서 훈련이 술술 되는 모범생", score: { poodle: 2, corgi: 1 } },
+      { text: "😎 시크하지만 은근히 다정한 츤데레", score: { shiba: 2, jindo: 1 } }
+    ]
+  },
+  {
+    q: "강아지와 함께 꿈꾸는 순간은?",
+    options: [
+      { text: "🏔️ 전국 방방곡곡 함께 떠나는 모험", score: { husky: 2, golden: 1, jindo: 1 } },
+      { text: "🛡️ 집과 나를 든든하게 지켜주는 의리", score: { jindo: 2, shiba: 1 } },
+      { text: "📸 예쁘게 꾸며서 SNS 스타 만들기", score: { pome: 2, maltese: 1, poodle: 1 } },
+      { text: "🤗 소파에서 꼭 껴안고 뒹굴뒹굴", score: { maltese: 1, golden: 1, pome: 1 } }
+    ]
+  },
+  {
+    q: "강아지를 키워본 경험이 있나요?",
+    options: [
+      { text: "🌱 처음이에요, 두근두근!", score: { maltese: 1, poodle: 1, pome: 1 } },
+      { text: "👨‍👩‍👧 어릴 때 가족과 키워봤어요", score: { golden: 1, corgi: 1, jindo: 1 } },
+      { text: "🏅 산전수전 다 겪은 베테랑!", score: { husky: 2, shiba: 1, jindo: 1 } }
+    ]
+  }
+];
+
+/* 동점일 때 우선순위 (앞에 있을수록 우선) */
+const TIE_ORDER = ["poodle", "maltese", "pome", "golden", "corgi", "shiba", "jindo", "husky"];
+
+/* ---------- 로직 ---------- */
+
+let current = 0;
+let scores = {};
+
+const $ = (id) => document.getElementById(id);
+
+/* 시작 화면 강아지 일러스트 주입 */
+document.getElementById("heroDog").innerHTML = DOG_SVGS.hero;
+
+function startTest() {
+  current = 0;
+  scores = { golden: 0, poodle: 0, corgi: 0, shiba: 0, maltese: 0, pome: 0, husky: 0, jindo: 0 };
+  $("screen-start").classList.add("hidden");
+  $("screen-result").classList.add("hidden");
+  $("screen-quiz").classList.remove("hidden");
+  buildPawTrail();
+  renderQuestion();
+}
+
+function buildPawTrail() {
+  const trail = $("pawTrail");
+  trail.innerHTML = "";
+  QUESTIONS.forEach(() => {
+    const s = document.createElement("span");
+    s.textContent = "🐾";
+    trail.appendChild(s);
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  $("qNum").textContent = `질문 ${current + 1} / ${QUESTIONS.length}`;
+  $("qText").textContent = q.q;
+
+  // 발자국 진행 표시 업데이트
+  [...$("pawTrail").children].forEach((p, i) => {
+    p.classList.toggle("stamped", i < current);
+  });
+
+  const box = $("qOptions");
+  box.innerHTML = "";
+  q.options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = opt.text;
+    btn.onclick = () => answer(opt.score);
+    box.appendChild(btn);
+  });
+}
+
+function answer(score) {
+  // 선택지에 담긴 점수를 견종별로 합산
+  for (const breed in score) scores[breed] += score[breed];
+  current++;
+  if (current < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  // 최고 점수 견종 찾기 (동점이면 TIE_ORDER 앞쪽 견종 우선)
+  let best = TIE_ORDER[0];
+  for (const breed of TIE_ORDER) {
+    if (scores[breed] > scores[best]) best = breed;
+  }
+  const r = RESULTS[best];
+
+  $("screen-quiz").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  $("rEmoji").innerHTML = r.svg;
+  $("rName").textContent = r.name;
+  $("rTag").textContent = r.tag;
+  $("rReason").textContent = r.reason;
+  $("rDesc").textContent = r.desc;
+}
+
+function restart() {
+  $("screen-result").classList.add("hidden");
+  $("screen-start").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
